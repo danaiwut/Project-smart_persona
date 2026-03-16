@@ -1,6 +1,6 @@
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -96,246 +96,243 @@ export default async function PersonaDetailPage({ params }: { params: Promise<{ 
   )
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1 p-6">
-        <div className="mx-auto max-w-5xl space-y-6">
-          {/* Profile Header */}
-          <Card>
-            <CardHeader>
-              <div className="flex items-start gap-6">
-                <Avatar className="h-24 w-24">
-                  <AvatarImage src={personaWithProfile.profiles?.avatar_url || "/placeholder.svg"} />
-                  <AvatarFallback className="text-2xl">
-                    {personaWithProfile.profiles?.full_name?.[0] || "U"}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <CardTitle className="text-3xl">{persona.name}</CardTitle>
-                  <CardDescription className="mt-2 text-base">
-                    by {personaWithProfile.profiles?.full_name || "Anonymous"}
-                  </CardDescription>
-                  {personaWithProfile.profiles?.bio && (
-                    <p className="mt-3 text-sm text-muted-foreground">{personaWithProfile.profiles.bio}</p>
+    <DashboardShell user={user} profile={profile}>
+      <div className="mx-auto max-w-5xl space-y-6">
+        {/* Profile Header */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-start gap-6">
+              <Avatar className="h-24 w-24">
+                <AvatarImage src={personaWithProfile.profiles?.avatar_url || "/placeholder.svg"} />
+                <AvatarFallback className="text-2xl">
+                  {personaWithProfile.profiles?.full_name?.[0] || "U"}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <CardTitle className="text-3xl">{persona.name}</CardTitle>
+                <CardDescription className="mt-2 text-base">
+                  by {personaWithProfile.profiles?.full_name || "Anonymous"}
+                </CardDescription>
+                {personaWithProfile.profiles?.bio && (
+                  <p className="mt-3 text-sm text-muted-foreground">{personaWithProfile.profiles.bio}</p>
+                )}
+                <div className="mt-4 flex items-center gap-4">
+                  <div className="text-sm">
+                    <span className="font-semibold">{followerCount || 0}</span> followers
+                  </div>
+                  <div className="text-sm">
+                    <span className="font-semibold">{followingCount || 0}</span> following
+                  </div>
+                  <FollowButton userId={user.id} targetUserId={persona.user_id} isFollowing={isFollowing} />
+                  <ExportPersonaButton
+                    persona={persona}
+                    profile={personaWithProfile.profiles}
+                    variant="outline"
+                    size="sm"
+                  />
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {personaWithProfile.profiles?.location && (
+                    <Badge variant="outline">
+                      <MapPin className="mr-1 h-3 w-3" />
+                      {personaWithProfile.profiles.location}
+                    </Badge>
                   )}
-                  <div className="mt-4 flex items-center gap-4">
-                    <div className="text-sm">
-                      <span className="font-semibold">{followerCount || 0}</span> followers
-                    </div>
-                    <div className="text-sm">
-                      <span className="font-semibold">{followingCount || 0}</span> following
-                    </div>
-                    <FollowButton userId={user.id} targetUserId={persona.user_id} isFollowing={isFollowing} />
-                    <ExportPersonaButton
-                      persona={persona}
-                      profile={personaWithProfile.profiles}
-                      variant="outline"
-                      size="sm"
-                    />
-                  </div>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {personaWithProfile.profiles?.location && (
-                      <Badge variant="outline">
-                        <MapPin className="mr-1 h-3 w-3" />
-                        {personaWithProfile.profiles.location}
-                      </Badge>
-                    )}
-                    {personaWithProfile.profiles?.website && (
-                      <Button variant="outline" size="sm" asChild>
-                        <a href={personaWithProfile.profiles.website} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="mr-1 h-3 w-3" />
-                          Website
-                        </a>
-                      </Button>
-                    )}
-                  </div>
+                  {personaWithProfile.profiles?.website && (
+                    <Button variant="outline" size="sm" asChild>
+                      <a href={personaWithProfile.profiles.website} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink className="mr-1 h-3 w-3" />
+                        Website
+                      </a>
+                    </Button>
+                  )}
                 </div>
               </div>
-            </CardHeader>
-          </Card>
+            </div>
+          </CardHeader>
+        </Card>
 
-          {/* Persona Details */}
+        {/* Persona Details */}
+        <Card>
+          <CardHeader>
+            <CardTitle>About This Persona</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">{persona.description}</p>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <span className="text-sm font-medium">Tone:</span>
+                <Badge variant="secondary" className="ml-2 capitalize">
+                  {persona.tone}
+                </Badge>
+              </div>
+              <div>
+                <span className="text-sm font-medium">Response Style:</span>
+                <Badge variant="secondary" className="ml-2 capitalize">
+                  {persona.response_style}
+                </Badge>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Career Information */}
+        {persona.career && (persona.career.title || persona.career.industry) && (
           <Card>
             <CardHeader>
-              <CardTitle>About This Persona</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Briefcase className="h-5 w-5" />
+                Career
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-muted-foreground">{persona.description}</p>
+              {persona.career.title && (
+                <div>
+                  <span className="text-sm font-medium text-muted-foreground">Position</span>
+                  <p className="text-lg font-semibold">{persona.career.title}</p>
+                </div>
+              )}
               <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <span className="text-sm font-medium">Tone:</span>
-                  <Badge variant="secondary" className="ml-2 capitalize">
-                    {persona.tone}
-                  </Badge>
-                </div>
-                <div>
-                  <span className="text-sm font-medium">Response Style:</span>
-                  <Badge variant="secondary" className="ml-2 capitalize">
-                    {persona.response_style}
-                  </Badge>
-                </div>
+                {persona.career.industry && (
+                  <div>
+                    <span className="text-sm font-medium text-muted-foreground">Industry</span>
+                    <p>{persona.career.industry}</p>
+                  </div>
+                )}
+                {persona.career.experience_years && (
+                  <div>
+                    <span className="text-sm font-medium text-muted-foreground">Experience</span>
+                    <p>{persona.career.experience_years} years</p>
+                  </div>
+                )}
+              </div>
+              {skillsWithEndorsements.length > 0 && (
+                <SkillEndorsements
+                  personaId={id}
+                  skills={skillsWithEndorsements}
+                  canEndorse={persona.user_id !== user.id}
+                />
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Education */}
+        {persona.education && (persona.education.degree || persona.education.institution) && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <GraduationCap className="h-5 w-5" />
+                Education
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {persona.education.degree && <p className="text-lg font-semibold">{persona.education.degree}</p>}
+              {persona.education.field && <p className="text-muted-foreground">{persona.education.field}</p>}
+              <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                {persona.education.institution && <span>{persona.education.institution}</span>}
+                {persona.education.graduation_year && <span>• {persona.education.graduation_year}</span>}
               </div>
             </CardContent>
           </Card>
+        )}
 
-          {/* Career Information */}
-          {persona.career && (persona.career.title || persona.career.industry) && (
-            <Card>
-              <CardHeader>
+        {/* Projects */}
+        {persona.projects && persona.projects.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Code className="h-5 w-5" />
+                Projects
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {persona.projects.map((project: any, index: number) => (
+                <div key={index} className="border-b pb-4 last:border-0 last:pb-0">
+                  <h4 className="font-semibold">{project.title}</h4>
+                  <p className="mt-1 text-sm text-muted-foreground">{project.description}</p>
+                  {project.technologies && project.technologies.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {project.technologies.map((tech: string, i: number) => (
+                        <Badge key={i} variant="outline" className="text-xs">
+                          {tech}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                  {project.link && (
+                    <Button variant="link" size="sm" asChild className="mt-2 h-auto p-0">
+                      <a href={project.link} target="_blank" rel="noopener noreferrer">
+                        View Project <ExternalLink className="ml-1 h-3 w-3" />
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Job Preferences */}
+        {persona.job_preferences && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
-                  <Briefcase className="h-5 w-5" />
-                  Career
+                  <DollarSign className="h-5 w-5" />
+                  Job Preferences
                 </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {persona.career.title && (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`/dashboard/jobs?persona=${id}`}>View Matching Jobs</Link>
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-2">
+                {persona.job_preferences.remote !== undefined && (
                   <div>
-                    <span className="text-sm font-medium text-muted-foreground">Position</span>
-                    <p className="text-lg font-semibold">{persona.career.title}</p>
+                    <span className="text-sm font-medium text-muted-foreground">Remote Work</span>
+                    <p>{persona.job_preferences.remote ? "Yes" : "No"}</p>
                   </div>
                 )}
-                <div className="grid gap-4 md:grid-cols-2">
-                  {persona.career.industry && (
-                    <div>
-                      <span className="text-sm font-medium text-muted-foreground">Industry</span>
-                      <p>{persona.career.industry}</p>
-                    </div>
-                  )}
-                  {persona.career.experience_years && (
-                    <div>
-                      <span className="text-sm font-medium text-muted-foreground">Experience</span>
-                      <p>{persona.career.experience_years} years</p>
-                    </div>
-                  )}
-                </div>
-                {skillsWithEndorsements.length > 0 && (
-                  <SkillEndorsements
-                    personaId={id}
-                    skills={skillsWithEndorsements}
-                    canEndorse={persona.user_id !== user.id}
-                  />
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Education */}
-          {persona.education && (persona.education.degree || persona.education.institution) && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <GraduationCap className="h-5 w-5" />
-                  Education
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {persona.education.degree && <p className="text-lg font-semibold">{persona.education.degree}</p>}
-                {persona.education.field && <p className="text-muted-foreground">{persona.education.field}</p>}
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  {persona.education.institution && <span>{persona.education.institution}</span>}
-                  {persona.education.graduation_year && <span>• {persona.education.graduation_year}</span>}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Projects */}
-          {persona.projects && persona.projects.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Code className="h-5 w-5" />
-                  Projects
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {persona.projects.map((project: any, index: number) => (
-                  <div key={index} className="border-b pb-4 last:border-0 last:pb-0">
-                    <h4 className="font-semibold">{project.title}</h4>
-                    <p className="mt-1 text-sm text-muted-foreground">{project.description}</p>
-                    {project.technologies && project.technologies.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1">
-                        {project.technologies.map((tech: string, i: number) => (
-                          <Badge key={i} variant="outline" className="text-xs">
-                            {tech}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                    {project.link && (
-                      <Button variant="link" size="sm" asChild className="mt-2 h-auto p-0">
-                        <a href={project.link} target="_blank" rel="noopener noreferrer">
-                          View Project <ExternalLink className="ml-1 h-3 w-3" />
-                        </a>
-                      </Button>
-                    )}
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Job Preferences */}
-          {persona.job_preferences && (
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center gap-2">
-                    <DollarSign className="h-5 w-5" />
-                    Job Preferences
-                  </CardTitle>
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={`/dashboard/jobs?persona=${id}`}>View Matching Jobs</Link>
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid gap-4 md:grid-cols-2">
-                  {persona.job_preferences.remote !== undefined && (
-                    <div>
-                      <span className="text-sm font-medium text-muted-foreground">Remote Work</span>
-                      <p>{persona.job_preferences.remote ? "Yes" : "No"}</p>
-                    </div>
-                  )}
-                  {persona.job_preferences.job_types && persona.job_preferences.job_types.length > 0 && (
-                    <div>
-                      <span className="text-sm font-medium text-muted-foreground">Job Types</span>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {persona.job_preferences.job_types.map((type: string, i: number) => (
-                          <Badge key={i} variant="outline" className="capitalize">
-                            {type}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-                {persona.job_preferences.location && persona.job_preferences.location.length > 0 && (
+                {persona.job_preferences.job_types && persona.job_preferences.job_types.length > 0 && (
                   <div>
-                    <span className="text-sm font-medium text-muted-foreground">Preferred Locations</span>
+                    <span className="text-sm font-medium text-muted-foreground">Job Types</span>
                     <div className="mt-1 flex flex-wrap gap-1">
-                      {persona.job_preferences.location.map((loc: string, i: number) => (
-                        <Badge key={i} variant="secondary">
-                          {loc}
+                      {persona.job_preferences.job_types.map((type: string, i: number) => (
+                        <Badge key={i} variant="outline" className="capitalize">
+                          {type}
                         </Badge>
                       ))}
                     </div>
                   </div>
                 )}
-                {persona.job_preferences.salary_range && (
-                  <div>
-                    <span className="text-sm font-medium text-muted-foreground">Salary Range</span>
-                    <p>
-                      ${persona.job_preferences.salary_range.min?.toLocaleString()} - $
-                      {persona.job_preferences.salary_range.max?.toLocaleString()}
-                    </p>
+              </div>
+              {persona.job_preferences.location && persona.job_preferences.location.length > 0 && (
+                <div>
+                  <span className="text-sm font-medium text-muted-foreground">Preferred Locations</span>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {persona.job_preferences.location.map((loc: string, i: number) => (
+                      <Badge key={i} variant="secondary">
+                        {loc}
+                      </Badge>
+                    ))}
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </main>
-    </div>
+                </div>
+              )}
+              {persona.job_preferences.salary_range && (
+                <div>
+                  <span className="text-sm font-medium text-muted-foreground">Salary Range</span>
+                  <p>
+                    ${persona.job_preferences.salary_range.min?.toLocaleString()} - $
+                    {persona.job_preferences.salary_range.max?.toLocaleString()}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </DashboardShell>
   )
 }

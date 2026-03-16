@@ -179,30 +179,47 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
       ...formData,
       career: {
         ...formData.career,
-        specializations: formData.career.specializations.filter((_, i) => i !== index),
+        specializations: formData.career.specializations.filter((_: string, i: number) => i !== index),
       },
     })
   }
 
-  const addLocation = () => {
-    if (newLocation.trim()) {
+  const addLocation = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && e.currentTarget.value) {
+      e.preventDefault()
+      const val = e.currentTarget.value.trim()
+      if (val && !formData.job_preferences.location?.includes(val)) {
+        setFormData({
+          ...formData,
+          job_preferences: {
+            ...formData.job_preferences,
+            location: [...(formData.job_preferences.location || []), val],
+          },
+        })
+      }
+      e.currentTarget.value = ""
+    }
+  }
+
+  const handleAddLocationClick = () => {
+    if (newLocation.trim() && !formData.job_preferences.location?.includes(newLocation.trim())) {
       setFormData({
         ...formData,
         job_preferences: {
           ...formData.job_preferences,
-          location: [...formData.job_preferences.location, newLocation.trim()],
+          location: [...(formData.job_preferences.location || []), newLocation.trim()],
         },
       })
       setNewLocation("")
     }
   }
 
-  const removeLocation = (index: number) => {
+  const removeLocation = (loc: string) => {
     setFormData({
       ...formData,
       job_preferences: {
         ...formData.job_preferences,
-        location: formData.job_preferences.location.filter((_, i) => i !== index),
+        location: formData.job_preferences.location?.filter((l: string) => l !== loc) || [],
       },
     })
   }
@@ -215,7 +232,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
           ...formData.projects,
           {
             ...newProject,
-            technologies: newProject.technologies.split(",").map((t) => t.trim()),
+            technologies: newProject.technologies.split(",").map((t: string) => t.trim()),
           },
         ],
       })
@@ -226,18 +243,40 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
   const removeProject = (index: number) => {
     setFormData({
       ...formData,
-      projects: formData.projects.filter((_, i) => i !== index),
+      projects: formData.projects.filter((_: any, i: number) => i !== index),
     })
   }
 
+  const addTech = (e: React.KeyboardEvent<HTMLInputElement>, projectIndex: number) => {
+    if (e.key === "Enter" && e.currentTarget.value) {
+      e.preventDefault()
+      const val = e.currentTarget.value.trim()
+      const newProjects = [...formData.projects]
+      if (!newProjects[projectIndex].technologies) {
+        newProjects[projectIndex].technologies = []
+      }
+      if (val && !newProjects[projectIndex].technologies.includes(val)) {
+        newProjects[projectIndex].technologies.push(val)
+        setFormData({ ...formData, projects: newProjects })
+      }
+      e.currentTarget.value = ""
+    }
+  }
+
+  const removeTech = (projectIndex: number, tech: string) => {
+    const newProjects = [...formData.projects]
+    newProjects[projectIndex].technologies = newProjects[projectIndex].technologies.filter((t: string) => t !== tech)
+    setFormData({ ...formData, projects: newProjects })
+  }
+
   const toggleJobType = (type: string) => {
-    const types = formData.job_preferences.job_types
+    const types = formData.job_preferences.job_types || []
     if (types.includes(type)) {
       setFormData({
         ...formData,
         job_preferences: {
           ...formData.job_preferences,
-          job_types: types.filter((t) => t !== type),
+          job_types: types.filter((t: string) => t !== type),
         },
       })
     } else {
@@ -276,7 +315,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">Basic Information</h3>
-              <div className="flex gap-2">
+              {/* <div className="flex gap-2">
                 <Button
                   type="button"
                   variant="outline"
@@ -298,13 +337,13 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                     {isGenerating ? "Fine-tuning" : " Fine Tune"}
                   </Button>
                 )}
-              </div>
+              </div> */}
             </div>
             <div className="space-y-2">
               <Label htmlFor="name">Persona Name</Label>
               <Input
                 id="name"
-                placeholder="e.g., Professional Assistant"
+                placeholder=" Professional Assistant"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
@@ -315,7 +354,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
-                placeholder="Describe the personality and purpose of this AI persona..."
+                placeholder="Describe"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={4}
@@ -365,7 +404,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                       <Input
                         id="social_url"
                         type="url"
-                        placeholder="https://..."
+                        placeholder="https:"
                         value={newSocialLink.url}
                         onChange={(e) => setNewSocialLink({ ...newSocialLink, url: e.target.value })}
                         onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addSocialLink())}
@@ -381,7 +420,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
 
             {formData.social_links.length > 0 && (
               <div className="space-y-2">
-                {formData.social_links.map((link, index) => (
+                {formData.social_links.map((link: { platform: string; url: string }, index: number) => (
                   <div
                     key={index}
                     className="flex items-center justify-between rounded-lg border p-3"
@@ -415,7 +454,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                 <Label htmlFor="career_title">Job Title</Label>
                 <Input
                   id="career_title"
-                  placeholder="e.g., Senior Software Engineer"
+                  placeholder=" Senior Software Engineer"
                   value={formData.career.title}
                   onChange={(e) => setFormData({ ...formData, career: { ...formData.career, title: e.target.value } })}
                 />
@@ -443,7 +482,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
               <Label htmlFor="industry">Industry</Label>
               <Input
                 id="industry"
-                placeholder="e.g., Technology, Healthcare, Finance"
+                placeholder=" Technology, Healthcare, Finance"
                 value={formData.career.industry}
                 onChange={(e) => setFormData({ ...formData, career: { ...formData.career, industry: e.target.value } })}
               />
@@ -463,7 +502,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2 mt-2">
-                {formData.career.specializations.map((spec, index) => (
+                {formData.career.specializations.map((spec: string, index: number) => (
                   <Badge key={index} variant="secondary" className="gap-1">
                     {spec}
                     <button type="button" onClick={() => removeSpecialization(index)} className="ml-1">
@@ -482,7 +521,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                 <Label htmlFor="degree">Degree</Label>
                 <Input
                   id="degree"
-                  placeholder="e.g., Bachelor of Science"
+                  placeholder="Bachelor of Science"
                   value={formData.education.degree}
                   onChange={(e) =>
                     setFormData({ ...formData, education: { ...formData.education, degree: e.target.value } })
@@ -494,7 +533,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                 <Label htmlFor="field">Field of Study</Label>
                 <Input
                   id="field"
-                  placeholder="e.g., Computer Science"
+                  placeholder="Computer Science"
                   value={formData.education.field}
                   onChange={(e) =>
                     setFormData({ ...formData, education: { ...formData.education, field: e.target.value } })
@@ -508,7 +547,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                 <Label htmlFor="institution">Institution</Label>
                 <Input
                   id="institution"
-                  placeholder="e.g., Stanford University"
+                  placeholder="Stanford University"
                   value={formData.education.institution}
                   onChange={(e) =>
                     setFormData({ ...formData, education: { ...formData.education, institution: e.target.value } })
@@ -548,7 +587,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                   <Label htmlFor="project_title">Project Title</Label>
                   <Input
                     id="project_title"
-                    placeholder="e.g., E-commerce Platform"
+                    placeholder="E-commerce Platform"
                     value={newProject.title}
                     onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
                   />
@@ -557,7 +596,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                   <Label htmlFor="project_description">Description</Label>
                   <Textarea
                     id="project_description"
-                    placeholder="Describe the project..."
+                    placeholder="Describe the project"
                     value={newProject.description}
                     onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
                     rows={3}
@@ -567,7 +606,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                   <Label htmlFor="project_technologies">Technologies (comma-separated)</Label>
                   <Input
                     id="project_technologies"
-                    placeholder="e.g., React, Node.js, PostgreSQL"
+                    placeholder="React, Node.js, SQL"
                     value={newProject.technologies}
                     onChange={(e) => setNewProject({ ...newProject, technologies: e.target.value })}
                   />
@@ -577,7 +616,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                   <Input
                     id="project_link"
                     type="url"
-                    placeholder="https://..."
+                    placeholder="https://"
                     value={newProject.link}
                     onChange={(e) => setNewProject({ ...newProject, link: e.target.value })}
                   />
@@ -591,7 +630,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
 
             {formData.projects.length > 0 && (
               <div className="space-y-2">
-                {formData.projects.map((project, index) => (
+                {formData.projects.map((project: { title: string; description: string; technologies: string[]; link: string }, index: number) => (
                   <Card key={index}>
                     <CardHeader>
                       <div className="flex items-start justify-between">
@@ -608,7 +647,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                       <CardContent>
                         {project.technologies && (
                           <div className="flex flex-wrap gap-1 mb-2">
-                            {project.technologies.map((tech, i) => (
+                            {project.technologies.map((tech: string, i: number) => (
                               <Badge key={i} variant="outline">
                                 {tech}
                               </Badge>
@@ -622,7 +661,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                             rel="noopener noreferrer"
                             className="text-sm text-primary hover:underline"
                           >
-                            View Project →
+                            View Project 
                           </a>
                         )}
                       </CardContent>
@@ -657,17 +696,17 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                   placeholder="Add a location"
                   value={newLocation}
                   onChange={(e) => setNewLocation(e.target.value)}
-                  onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addLocation())}
+                  onKeyPress={addLocation}
                 />
-                <Button type="button" onClick={addLocation} size="icon">
+                <Button type="button" onClick={handleAddLocationClick} size="icon">
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2 mt-2">
-                {formData.job_preferences.location.map((loc, index) => (
+                {formData.job_preferences.location.map((loc: string, index: number) => (
                   <Badge key={index} variant="secondary" className="gap-1">
                     {loc}
-                    <button type="button" onClick={() => removeLocation(index)} className="ml-1">
+                    <button type="button" onClick={() => removeLocation(loc)} className="ml-1">
                       <X className="h-3 w-3" />
                     </button>
                   </Badge>
@@ -703,7 +742,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                     type="number"
                     min="0"
                     step="1000"
-                    placeholder="e.g., 80000"
+                    placeholder="80000"
                     value={formData.job_preferences.salary_range.min}
                     onChange={(e) =>
                       setFormData({
@@ -728,7 +767,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
                     type="number"
                     min="0"
                     step="1000"
-                    placeholder="e.g., 120000"
+                    placeholder="120000"
                     value={formData.job_preferences.salary_range.max}
                     onChange={(e) =>
                       setFormData({
@@ -776,7 +815,7 @@ export function PersonaForm({ userId, persona }: PersonaFormProps) {
 
           <div className="flex gap-4">
             <Button type="submit" disabled={isLoading} className="flex-1">
-              {isLoading ? "Saving..." : persona ? "Update Persona" : "Create Persona"}
+              {isLoading ? "Saving" : persona ? "Update Persona" : "Create Persona"}
             </Button>
             <Button type="button" variant="outline" onClick={() => router.push("/dashboard/personas")}>
               Cancel

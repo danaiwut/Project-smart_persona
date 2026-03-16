@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { JobsList } from "@/components/jobs/jobs-list"
 import { AdSpace } from "@/components/ads/ad-space"
 
@@ -28,20 +28,15 @@ export default async function JobsPage() {
   const { data: jobMatches } = await supabase.from("job_matches").select("*, jobs(*)").eq("user_id", user.id)
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1 p-6">
-        <div className="mx-auto max-w-7xl space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold">Find Jobs</h1>
-            <p className="text-muted-foreground">Discover opportunities matching your personas</p>
-          </div>
-
-          <AdSpace placement="banner" />
-
-          <JobsList jobs={jobs || []} personas={personas || []} jobMatches={jobMatches || []} userId={user.id} />
+    <DashboardShell user={user} profile={profile}>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#382418]">Find Jobs</h1>
+          <p className="text-[#8a6c57] text-sm mt-1">Discover opportunities matching your profile</p>
         </div>
-      </main>
-    </div>
+        <AdSpace placement="banner" />
+        <JobsList jobs={jobs || []} personas={personas || []} jobMatches={jobMatches || []} userId={user.id} />
+      </div>
+    </DashboardShell>
   )
 }

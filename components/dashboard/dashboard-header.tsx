@@ -31,7 +31,7 @@ export function DashboardHeader({ user, profile }: DashboardHeaderProps) {
     router.push("/")
   }
 
-  const isAdmin = true // Everyone is admin now
+  const isAdmin = profile?.role === "admin"
 
   const isActive = (path: string) => {
     if (path === "/dashboard") {
@@ -66,7 +66,7 @@ export function DashboardHeader({ user, profile }: DashboardHeaderProps) {
                 isActive("/dashboard/personas") ? "text-foreground font-semibold" : "text-muted-foreground",
               )}
             >
-              Personas
+              Resumes
             </Link>
             <Link
               href="/dashboard/jobs"

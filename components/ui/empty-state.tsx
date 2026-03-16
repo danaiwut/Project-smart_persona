@@ -2,11 +2,11 @@
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import type { LucideIcon } from "lucide-react"
 import Link from "next/link"
+import type { ReactNode } from "react"
 
 interface EmptyStateProps {
-  icon: LucideIcon
+  icon: ReactNode
   title: string
   description: string
   action?: {
@@ -21,12 +21,12 @@ interface EmptyStateProps {
   }
 }
 
-export function EmptyState({ icon: Icon, title, description, action, secondaryAction }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action, secondaryAction }: EmptyStateProps) {
   return (
     <Card>
       <CardContent className="flex flex-col items-center justify-center py-16 px-6 text-center">
         <div className="rounded-full bg-muted p-4 mb-4">
-          <Icon className="h-8 w-8 text-muted-foreground" />
+          {icon}
         </div>
         <h3 className="mb-2 text-lg font-semibold">{title}</h3>
         <p className="mb-6 max-w-sm text-sm text-muted-foreground leading-relaxed">{description}</p>

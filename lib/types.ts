@@ -55,27 +55,6 @@ export interface Persona {
   updated_at: string
 }
 
-export interface Channel {
-  id: string
-  name: string
-  type: string
-  icon: string
-  is_enabled: boolean
-  config?: Record<string, any>
-  created_at: string
-}
-
-export interface UserChannel {
-  id: string
-  user_id: string
-  channel_id: string
-  persona_id?: string
-  is_connected: boolean
-  credentials?: Record<string, any>
-  created_at: string
-  channels?: Channel
-}
-
 export interface Message {
   id: string
   user_id: string
@@ -89,20 +68,6 @@ export interface Message {
   ai_generated: boolean
   metadata?: Record<string, any>
   created_at: string
-}
-
-export interface AISettings {
-  id: string
-  user_id?: string
-  model: string
-  temperature: number
-  max_tokens: number
-  auto_reply: boolean
-  response_delay: number
-  custom_instructions?: string
-  is_global: boolean
-  created_at: string
-  updated_at: string
 }
 
 export interface Analytics {
@@ -214,27 +179,6 @@ export interface PostComment {
   profiles?: Profile
 }
 
-// Notification types
-export interface Notification {
-  id: string
-  user_id: string
-  type:
-    | "job_match"
-    | "community_like"
-    | "community_comment"
-    | "persona_view"
-    | "system"
-    | "message"
-    | "follow"
-    | "endorsement"
-  title: string
-  message: string
-  link?: string
-  is_read: boolean
-  metadata?: Record<string, any>
-  created_at: string
-}
-
 // Analytics aggregation types
 export interface AnalyticsSummary {
   totalMessages: number
@@ -264,18 +208,3 @@ export interface Follow {
   created_at: string
 }
 
-// Skill endorsement type
-export interface SkillEndorsement {
-  id: string
-  persona_id: string
-  skill: string
-  endorser_id: string
-  created_at: string
-  profiles?: Profile
-}
-
-export interface SkillWithEndorsements {
-  skill: string
-  endorsement_count: number
-  is_endorsed_by_current_user: boolean
-}

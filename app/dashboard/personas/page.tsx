@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -29,22 +29,20 @@ export default async function PersonasPage() {
     .order("created_at", { ascending: false })
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1 p-6">
-        <div className="mx-auto max-w-7xl space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold">Personas</h1>
-              <p className="text-muted-foreground">Manage your  personalities</p>
-            </div>
-            <Button asChild>
-              <Link href="/dashboard/personas/new">
-                <Plus className="mr-2 h-4 w-4" />
-                Create Persona
-              </Link>
-            </Button>
+    <DashboardShell user={user} profile={profile}>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-[#382418]">Resumes</h1>
+            <p className="text-[#8a6c57] text-sm mt-1">Manage your professional resumes</p>
           </div>
+          <Button asChild>
+            <Link href="/dashboard/personas/new">
+              <Plus className="mr-2 h-4 w-4" />
+              Create Resume
+            </Link>
+          </Button>
+        </div>
 
           {personas && personas.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -96,11 +94,11 @@ export default async function PersonasPage() {
             </div>
           ) : (
             <EmptyState
-              icon={UserCircle}
-              title="No personas yet"
-              description="Create your first AI personality to start managing your professional presence and automating interactions across platforms."
+              icon={<UserCircle className="h-8 w-8 text-muted-foreground" />}
+              title="No resumes yet"
+              description="Create your first resume to showcase your professional experience and skills to potential employers."
               action={{
-                label: "Create Your First Persona",
+                label: "Create Your First Resume",
                 href: "/dashboard/personas/new",
               }}
               secondaryAction={{
@@ -109,8 +107,7 @@ export default async function PersonasPage() {
               }}
             />
           )}
-        </div>
-      </main>
-    </div>
+      </div>
+    </DashboardShell>
   )
 }

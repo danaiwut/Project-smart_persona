@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { ChatInterface } from "@/components/chat/chat-interface"
 
 export default async function ChatPage({
@@ -51,15 +51,12 @@ export default async function ChatPage({
   const initialConversationId = params.conversation || null
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1">
-        <ChatInterface 
-          currentUserId={user.id} 
-          initialConversations={conversationsWithProfiles}
-          initialConversationId={initialConversationId}
-        />
-      </main>
-    </div>
+    <DashboardShell user={user} profile={profile}>
+      <ChatInterface 
+        currentUserId={user.id} 
+        initialConversations={conversationsWithProfiles}
+        initialConversationId={initialConversationId}
+      />
+    </DashboardShell>
   )
 }

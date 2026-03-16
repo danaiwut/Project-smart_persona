@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { CommunityPersonas } from "@/components/community/community-personas"
 import { CommunityPosts } from "@/components/community/community-posts"
 import { CommunityChatSidebar } from "@/components/community/community-chat-sidebar"
@@ -81,33 +81,36 @@ export default async function CommunityPage() {
   )
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1 p-6">
-        <div className="mx-auto max-w-7xl space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold">Community</h1>
-            <p className="text-muted-foreground">Discover personas and connect with professionals</p>
-          </div>
-
-          <AdSpace placement="banner" />
-
-          <Tabs defaultValue="personas" className="w-full">
-            <TabsList>
-              <TabsTrigger value="personas">Personas</TabsTrigger>
-              <TabsTrigger value="posts">Posts</TabsTrigger>
-            </TabsList>
-            <TabsContent value="personas" className="mt-6">
-              <CommunityPersonas personas={publicPersonas} currentUserId={user.id} />
-            </TabsContent>
-            <TabsContent value="posts" className="mt-6">
-              <CommunityPosts posts={posts} currentUserId={user.id} />
-            </TabsContent>
-          </Tabs>
+    <DashboardShell user={user} profile={profile}>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#382418]">Community</h1>
+          <p className="text-[#8a6c57] text-sm mt-1">Discover, learn, and connect with other professionals</p>
         </div>
-      </main>
 
-      <CommunityChatSidebar currentUserId={user.id} />
-    </div>
+        <AdSpace placement="banner" />
+
+        <div className="flex gap-6">
+          <div className="flex-1 w-full max-w-5xl">
+            <Tabs defaultValue="personas" className="w-full">
+              <TabsList className="bg-[#f4eee9] border border-[#e6d5c5]">
+                <TabsTrigger value="personas" className="data-[state=active]:bg-white data-[state=active]:text-[#8B5A2B]">Resumes</TabsTrigger>
+                <TabsTrigger value="posts" className="data-[state=active]:bg-white data-[state=active]:text-[#8B5A2B]">Posts</TabsTrigger>
+              </TabsList>
+              <TabsContent value="personas" className="mt-6">
+                <CommunityPersonas personas={publicPersonas} />
+              </TabsContent>
+              <TabsContent value="posts" className="mt-6">
+                <CommunityPosts posts={posts} currentUserId={user.id} />
+              </TabsContent>
+            </Tabs>
+          </div>
+          
+          <div className="hidden lg:block w-80 shrink-0">
+            <CommunityChatSidebar currentUserId={user.id} />
+          </div>
+        </div>
+      </div>
+    </DashboardShell>
   )
 }

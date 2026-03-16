@@ -11,7 +11,7 @@ export async function updateSession(request: NextRequest) {
 
   // If environment variables are missing, skip auth checks and continue
   if (!supabaseUrl || !supabaseAnonKey) {
-    console.log("[v0] Supabase environment variables not found in middleware, skipping auth")
+    console.log(" Supabase environment variables not found in middleware, skipping auth")
     return supabaseResponse
   }
 
@@ -29,7 +29,7 @@ export async function updateSession(request: NextRequest) {
       },
     },
   })
-
+  // Get the user from Supabase Auth
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -58,7 +58,15 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  if (user && request.nextUrl.pathname.startsWith("/auth") && !request.nextUrl.pathname.includes("sign-up-success")) {
+  if (request.nextUrl.pathname.startsWith("/company")) {
+    if (!user) {
+      const url = request.nextUrl.clone()
+      url.pathname = "/auth/login"
+      return NextResponse.redirect(url)
+    }
+  }
+
+  if (user && request.nextUrl.pathname.startsWith("/auth") && !request.nextUrl.pathname.includes("sign-up-success") && !request.nextUrl.pathname.includes("company-register")) {
     const url = request.nextUrl.clone()
     url.pathname = "/dashboard"
     return NextResponse.redirect(url)

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -33,14 +33,12 @@ export default async function SavedJobsPage() {
     .order("created_at", { ascending: false })
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1 p-6">
-        <div className="mx-auto max-w-7xl space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold">Saved Jobs</h1>
-            <p className="text-muted-foreground">Your bookmarked job opportunities</p>
-          </div>
+    <DashboardShell user={user} profile={profile}>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#382418]">Saved Jobs</h1>
+          <p className="text-[#8a6c57] text-sm mt-1">Your bookmarked job opportunities</p>
+        </div>
 
           {savedJobs && savedJobs.length > 0 ? (
             <div className="space-y-4">
@@ -120,7 +118,7 @@ export default async function SavedJobsPage() {
                       {match.notes && (
                         <div className="mb-4 p-3 bg-muted rounded-md">
                           <p className="text-sm">
-                            <strong>Your notes:</strong> {match.notes}
+                            <strong>Your note</strong> {match.notes}
                           </p>
                         </div>
                       )}
@@ -157,8 +155,7 @@ export default async function SavedJobsPage() {
               </CardContent>
             </Card>
           )}
-        </div>
-      </main>
-    </div>
+      </div>
+    </DashboardShell>
   )
 }

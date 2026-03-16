@@ -1,6 +1,6 @@
 import { redirect, notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -70,23 +70,23 @@ export default async function UserProfilePage({ params }: { params: { id: string
   const isOwnProfile = user.id === params.id
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={currentUserProfile} />
-      <main className="flex-1 p-6">
+    <DashboardShell user={user} profile={currentUserProfile}>
+      <div className="space-y-6">
         <div className="mx-auto max-w-5xl space-y-6">
           {/* Profile Header */}
           <Card>
-            <CardContent className="p-6">
-              <div className="flex flex-col gap-6 md:flex-row md:items-start">
-                <Avatar className="h-24 w-24">
-                  <AvatarImage src={viewedProfile.avatar_url || "/placeholder.svg"} alt={viewedProfile.full_name} />
-                  <AvatarFallback className="text-2xl">{getInitials(viewedProfile.full_name || "U")}</AvatarFallback>
+            <CardContent className="pt-6">
+              <div className="flex flex-col md:flex-row gap-6 items-start">
+                <Avatar className="h-24 w-24 border-4 border-background">
+                  <AvatarImage src={viewedProfile.avatar_url || ""} />
+                  <AvatarFallback className="text-3xl bg-primary/10 text-primary">
+                    {getInitials(viewedProfile.full_name || "User")}
+                  </AvatarFallback>
                 </Avatar>
-
                 <div className="flex-1 space-y-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h1 className="text-2xl font-bold">{viewedProfile.full_name || "User"}</h1>
+                      <h1 className="text-2xl font-bold">{viewedProfile.full_name || "Anonymous User"}</h1>
                       {viewedProfile.role && (
                         <Badge variant={viewedProfile.role === "admin" ? "default" : "secondary"} className="mt-2">
                           {viewedProfile.role}
@@ -247,7 +247,7 @@ export default async function UserProfilePage({ params }: { params: { id: string
             </Card>
           )}
         </div>
-      </main>
-    </div>
+      </div>
+    </DashboardShell>
   )
 }

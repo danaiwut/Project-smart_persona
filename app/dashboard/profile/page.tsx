@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { ProfileView } from "@/components/profile/profile-view"
 import { ProfileStats } from "@/components/profile/profile-stats"
 
@@ -26,13 +26,14 @@ export default async function ProfilePage() {
     .order("created_at", { ascending: false })
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1 p-6">
-        <div className="mx-auto max-w-5xl space-y-6">
-          <ProfileView profile={profile} userId={user.id} />
+    <DashboardShell user={user} profile={profile}>
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#382418]">Profile</h1>
+          <p className="text-[#8a6c57] text-sm mt-1">Your public profile information</p>
         </div>
-      </main>
-    </div>
+        <ProfileView profile={profile} userId={user.id} />
+      </div>
+    </DashboardShell>
   )
 }

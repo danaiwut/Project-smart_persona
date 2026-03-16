@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { PersonaForm } from "@/components/personas/persona-form"
 
 export default async function NewPersonaPage() {
@@ -17,17 +17,14 @@ export default async function NewPersonaPage() {
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single()
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1 p-6">
-        <div className="mx-auto max-w-2xl space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold">Create Persona</h1>
-            <p className="text-muted-foreground">Define a new  personality</p>
-          </div>
-          <PersonaForm userId={user.id} />
+    <DashboardShell user={user} profile={profile}>
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#382418]">Create Resume</h1>
+          <p className="text-[#8a6c57] text-sm mt-1">Define your professional resume</p>
         </div>
-      </main>
-    </div>
+        <PersonaForm userId={user.id} />
+      </div>
+    </DashboardShell>
   )
 }

@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation"
+import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { CreatePostForm } from "@/components/community/create-post-form"
 
 export default async function NewPostPage() {
@@ -20,18 +23,22 @@ export default async function NewPostPage() {
   const { data: personas } = await supabase.from("personas").select("id, name").eq("user_id", user.id).order("name")
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1 p-6">
-        <div className="mx-auto max-w-3xl space-y-6">
+    <DashboardShell user={user} profile={profile}>
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/community">
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          </Button>
           <div>
-            <h1 className="text-3xl font-bold">Create Post</h1>
-            <p className="text-muted-foreground">Share your thoughts with the community</p>
+            <h1 className="text-2xl font-bold text-[#382418]">Create Post</h1>
+            <p className="text-[#8a6c57] text-sm mt-1">Share your thoughts with the community</p>
           </div>
-
-          <CreatePostForm personas={personas || []} userId={user.id} />
         </div>
-      </main>
-    </div>
+
+        <CreatePostForm userId={user.id} personas={personas || []} />
+      </div>
+    </DashboardShell>
   )
 }

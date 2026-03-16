@@ -1,6 +1,9 @@
 import { redirect, notFound } from 'next/navigation'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { createClient } from "@/lib/supabase/server"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
+import { DashboardShell } from "@/components/layout/dashboard-shell"
 import { PostDetail } from "@/components/community/post-detail"
 
 export default async function PostDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -94,13 +97,23 @@ export default async function PostDetailPage({ params }: { params: Promise<{ id:
     .maybeSingle()
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <DashboardHeader user={user} profile={profile} />
-      <main className="flex-1 p-6">
-        <div className="mx-auto max-w-4xl">
-          <PostDetail post={post} comments={comments} currentUserId={user.id} isLiked={!!likeData} />
+    <DashboardShell user={user} profile={profile}>
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="icon" asChild>
+              <Link href="/community">
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            </Button>
+            <div>
+              <h1 className="text-2xl font-bold text-[#382418]">Post Details</h1>
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+
+        <PostDetail post={post} comments={comments} currentUserId={user.id} isLiked={!!likeData} />
+      </div>
+    </DashboardShell>
   )
 }
